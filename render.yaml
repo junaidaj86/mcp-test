@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: mock-orders-mcp
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /health
+    dockerCommand: >-
+      /bin/sh -c 'export MCP_URL="${RENDER_EXTERNAL_URL%/}/mcp";
+      exec uvicorn app.server:create_app --factory --host 0.0.0.0
+      --port "$PORT" --no-proxy-headers'
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: MCP_ENTRA_APP_ONLY
+        value: "1"
+      - key: ENTRA_TENANT_ID
+        sync: false
+      - key: ENTRA_API_CLIENT_ID
+        sync: false
